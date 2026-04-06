@@ -4,19 +4,20 @@
 // Inland MK47 — MIDI keymap
 //
 // All 47 keys send MIDI note-on/note-off messages over USB.
-// Notes map chromatically, left-to-right, top-to-bottom:
+// Notes map chromatically, left-to-right, bottom-to-top:
 //
-//   Row 0 (top):  C2  C#2 D2  D#2 E2  F2  F#2 G2  G#2 A2  A#2 B2   (MIDI 36-47)
-//   Row 1:        C3  C#3 D3  D#3 E3  F3  F#3 G3  G#3 A3  A#3 B3   (MIDI 48-59)
-//   Row 2:        C4  C#4 D4  D#4 E4  F4  F#4 G4  G#4 A4  A#4 B4   (MIDI 60-71)
-//   Row 3 (bot):  C5  C#5 D5  D#5 E5  [F5 — 2U spacebar]            (MIDI 72-77)
-//                                          F#5 G5  G#5 A5  A#5      (MIDI 78-82)
+//   Row 0 (top):  C5  C#5 D5  D#5 E5  F5  F#5 G5  G#5 A5  A#5 B5   (MIDI 72-83)
+//   Row 1:        C4  C#4 D4  D#4 E4  F4  F#4 G4  G#4 A4  A#4 B4   (MIDI 60-71)
+//   Row 2:        C3  C#3 D3  D#3 E3  F3  F#3 G3  G#3 A3  A#3 B3   (MIDI 48-59)
+//   Row 3 (bot):  C2  C#2 D2  D#2 E2  [F2 — 2U spacebar]            (MIDI 36-41)
+//                                          G2  G#2 A2  A#2 B2       (MIDI 43-47)
+//   Note: F#2 (MIDI 42) is not mapped; the spacebar plays F2 (41).
 //
 // MIDI channel: 1 (index 0 internally)
 // Velocity: 127 on press, 0 on release
 
 #include QMK_KEYBOARD_H
-#include "midi.h"
+#include "qmk_midi.h"
 
 // ---------------------------------------------------------------------------
 // Custom keycodes — one per MIDI note, 36 (C2) through 82 (A#5), 47 total
@@ -76,16 +77,17 @@ enum midi_keycodes {
 
 // ---------------------------------------------------------------------------
 // Lookup table: index = (keycode - MN_36), value = MIDI note number
+// Ordered by physical position: row 0 (top) first, row 3 (bottom) last.
 // ---------------------------------------------------------------------------
 static const uint8_t midi_note_map[47] = {
-    // Row 0: C2–B2
-    36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
-    // Row 1: C3–B3
-    48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
-    // Row 2: C4–B4 (middle C at index 24)
+    // Row 0 (top): C5–B5 (MIDI 72–83)
+    72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83,
+    // Row 1: C4–B4 (MIDI 60–71)
     60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
-    // Row 3: C5–A#5 (11 keys)
-    72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82
+    // Row 2: C3–B3 (MIDI 48–59)
+    48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+    // Row 3 (bottom): C2–F2, G2–B2 (MIDI 36–41, 43–47; 11 keys; spacebar = F2/41)
+    36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 47
 };
 
 // ---------------------------------------------------------------------------
@@ -95,13 +97,13 @@ static const uint8_t midi_note_map[47] = {
 // ---------------------------------------------------------------------------
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [0] = LAYOUT_planck_mit(
-        // Row 0: C2 – B2  (MIDI 36–47)
+        // Row 0 (top): → note 72–83 via midi_note_map
         MN_36, MN_37, MN_38, MN_39, MN_40, MN_41, MN_42, MN_43, MN_44, MN_45, MN_46, MN_47,
-        // Row 1: C3 – B3  (MIDI 48–59)
+        // Row 1: → note 60–71
         MN_48, MN_49, MN_50, MN_51, MN_52, MN_53, MN_54, MN_55, MN_56, MN_57, MN_58, MN_59,
-        // Row 2: C4 – B4  (MIDI 60–71, middle C first)
+        // Row 2: → note 48–59
         MN_60, MN_61, MN_62, MN_63, MN_64, MN_65, MN_66, MN_67, MN_68, MN_69, MN_70, MN_71,
-        // Row 3: C5 – A#5 (MIDI 72–82, 11 keys; MN_77 = 2U spacebar)
+        // Row 3 (bottom): → notes 36–41, 43–47 (11 keys; 2U spacebar = note 41/F2)
         MN_72, MN_73, MN_74, MN_75, MN_76,   MN_77,   MN_78, MN_79, MN_80, MN_81, MN_82
     )
 };
